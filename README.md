@@ -8,7 +8,6 @@
 
 [![Build](https://img.shields.io/github/actions/workflow/status/reactiveui/ReactiveList/ci-build.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/reactiveui/ReactiveList/actions/workflows/ci-build.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/reactiveui/ReactiveList?label=coverage&logo=codecov&logoColor=white)](https://codecov.io/gh/reactiveui/ReactiveList)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/reactiveui/ReactiveList/codeql.yml?branch=main&label=codeql&logo=github&logoColor=white)](https://github.com/reactiveui/ReactiveList/actions/workflows/codeql.yml)
 [![Quality gate](https://img.shields.io/sonar/quality_gate/reactiveui_ReactiveList?server=https%3A%2F%2Fsonarcloud.io&label=quality%20gate&logo=sonarqubecloud&logoColor=white)](https://sonarcloud.io/summary/new_code?id=reactiveui_ReactiveList)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/reactiveui/ReactiveList?label=openssf%20scorecard&logo=securityscorecard&logoColor=white)](https://scorecard.dev/viewer/?uri=github.com/reactiveui/ReactiveList)
 [![NuGet](https://img.shields.io/nuget/v/ReactiveList?label=nuget&logo=nuget&logoColor=white&color=004880)](https://www.nuget.org/packages/ReactiveList)
