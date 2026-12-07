@@ -5,14 +5,14 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <RoslynCommonAnalyzersVersion>5.2.0</RoslynCommonAnalyzersVersion>
-    <ReactiveUIPrimitivesVersion>10.4.0</ReactiveUIPrimitivesVersion>
+    <RoslynCommonAnalyzersVersion>5.5.3</RoslynCommonAnalyzersVersion>
+    <ReactiveUIPrimitivesVersion>10.4.1</ReactiveUIPrimitivesVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Testing -->
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
-    <PackageVersion Include="TUnit" Version="1.90.3" />
+    <PackageVersion Include="TUnit" Version="1.90.6" />
     <PackageVersion Include="CsCheck" Version="5.0.2" />
 
     <!-- Dependencies -->
