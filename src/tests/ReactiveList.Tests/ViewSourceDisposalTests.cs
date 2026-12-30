@@ -37,13 +37,14 @@ public sealed class ViewSourceDisposalTests
 
     /// <summary>A list view keeps its items and raises nothing when the list is disposed before the drain that needs a source read.</summary>
     /// <param name="kind">The view kind.</param>
+    /// <param name="cancellationToken">Cancels the wait for the source to complete.</param>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     [Arguments(ListViewKind.Filtered)]
     [Arguments(ListViewKind.Sorted)]
     [Arguments(ListViewKind.Grouped)]
     [Arguments(ListViewKind.SourceView)]
-    public async Task ListSourceDisposedBeforeDrain_ViewStopsQuietly(ListViewKind kind)
+    public async Task ListSourceDisposedBeforeDrain_ViewStopsQuietly(ListViewKind kind, CancellationToken cancellationToken)
     {
         var inner = new QuaternaryList<int>();
         inner.AddRange(Existing);
@@ -54,12 +55,14 @@ public sealed class ViewSourceDisposalTests
         probe.Collection.CollectionChanged += (_, _) => Interlocked.Increment(ref events);
         var countBefore = probe.Count();
 
-        using var delivered = new ManualResetEventSlim();
-        using var watch = inner.VersionedStream.Subscribe(_ => delivered.Set());
+        var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var watch = inner.VersionedStream.Subscribe(static _ => { }, () => completed.TrySetResult());
         inner.Edit(static items => items.Add(Existing.Length));
-        await TestWaitHelpers.WaitUntilAsync(() => delivered.IsSet);
+        await TestWaitHelpers.WaitUntilAsync(() => sequencer.QueuedCount != 0);
 
         inner.Dispose();
+        await completed.Task.WaitAsync(TimeSpan.FromMilliseconds(TestWaitHelpers.DefaultTimeoutMilliseconds), cancellationToken);
+        await Assert.That(source.ActiveSubscriptions).IsEqualTo(1);
         sequencer.RunAll();
 
         await Assert.That(probe.Count()).IsEqualTo(countBefore);
