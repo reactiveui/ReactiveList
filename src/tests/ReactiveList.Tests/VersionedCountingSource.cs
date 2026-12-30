@@ -6,7 +6,7 @@ namespace ReactiveList.Tests;
 
 /// <summary>Wraps a sharded list as a versioned source and counts the subscriptions made to its versioned stream.</summary>
 /// <typeparam name="T">The item type.</typeparam>
-internal sealed class VersionedCountingSource<T> : IReactiveSource<T>, IVersionedSnapshotSource<T>
+internal sealed class VersionedCountingSource<T> : IReactiveSource<T>, IVersionedSnapshotSource<T>, IObservable<VersionedNotification<T>>
     where T : notnull
 {
     /// <summary>The wrapped list.</summary>
@@ -20,11 +20,7 @@ internal sealed class VersionedCountingSource<T> : IReactiveSource<T>, IVersione
 
     /// <summary>Initializes a new instance of the <see cref="VersionedCountingSource{T}"/> class.</summary>
     /// <param name="inner">The list to wrap.</param>
-    internal VersionedCountingSource(QuaternaryList<T> inner)
-    {
-        _inner = inner;
-        VersionedStream = Signal.Create<VersionedNotification<T>>(Subscribe);
-    }
+    internal VersionedCountingSource(QuaternaryList<T> inner) => _inner = inner;
 
     /// <inheritdoc/>
     public event NotifyCollectionChangedEventHandler? CollectionChanged
@@ -49,7 +45,7 @@ internal sealed class VersionedCountingSource<T> : IReactiveSource<T>, IVersione
     public IObservable<CacheNotify<T>> Stream => _inner.Stream;
 
     /// <inheritdoc/>
-    public IObservable<VersionedNotification<T>> VersionedStream { get; }
+    public IObservable<VersionedNotification<T>> VersionedStream => this;
 
     /// <summary>Gets or sets a value indicating whether copying the source fails.</summary>
     internal bool FailCopies { get; set; }
@@ -77,13 +73,12 @@ internal sealed class VersionedCountingSource<T> : IReactiveSource<T>, IVersione
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Subscribes to the wrapped versioned stream and counts the subscription.</summary>
-    /// <param name="observer">The observer.</param>
-    /// <returns>The subscription.</returns>
-    private IDisposable Subscribe(IObserver<VersionedNotification<T>> observer)
+    /// <inheritdoc/>
+    IDisposable IObservable<VersionedNotification<T>>.Subscribe(IObserver<VersionedNotification<T>> observer)
     {
-        _ = Interlocked.Increment(ref _subscriptions);
+        // Count the handle the view releases. Signal.Create also releases it on the source's completion thread.
         var inner = _inner.VersionedStream.Subscribe(observer);
+        _ = Interlocked.Increment(ref _subscriptions);
         return Scope.Create(
             (inner, this),
             static state =>
